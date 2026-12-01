@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="en">
 <head>
@@ -10,14 +11,12 @@
   <main>
     <h1>Starting patient sign-in…</h1>
     <p>You are leaving this page for the SMART sandbox. Sign in there as the patient, then the sandbox sends you back here.</p>
-    <p id="error"></p>
+    <p id="error" role="alert"></p>
   </main>
+
   <script>
-    // Patient standalone against the SMART Health IT R4 sandbox.
-    // The sandbox reads the "/sim/..." segment and shows a patient login
-    // because the launch type is patient-standalone (the 3 below).
-    // A different iss on the query string wins, so the SMART Launcher can
-    // still start this same page.
+    // These options start a patient-standalone launch in the SMART Health IT R4 sandbox.
+    // The sandbox should display its patient sign-in screen.
     var launchOptions = [
       3, "", "", "AUTO",
       0, 0, 0,
@@ -29,15 +28,11 @@
       + btoa(JSON.stringify(launchOptions)).replace(/=+$/g, "").replace(/\+/g, "-").replace(/\//g, "_")
       + "/fhir";
 
-    // authorize() redirects the browser. Code after it does not run
-    // unless the sandbox cannot be reached.
+    // This redirects the patient to the SMART authorization screen.
+    // Keep the existing scopes and add Observation read access.
     FHIR.oauth2.authorize({
-      // Public client. The sandbox does not require a registered secret.
       clientId: "my_web_app",
-      // Keep the existing patient scopes and request Observation access for the signed-in patient.
       scope: "launch/patient openid fhirUser patient/Patient.read patient/AllergyIntolerance.read patient/Condition.read patient/MedicationRequest.read patient/Immunization.read patient/Observation.read",
-      // Must be this app's index.html. fhir-client turns the relative URL
-      // into the full GitHub Pages URL before sending it.
       redirectUri: "index.html",
       iss: sandboxIss
     }).catch(function (error) {
